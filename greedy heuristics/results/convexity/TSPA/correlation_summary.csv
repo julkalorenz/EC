@@ -1,0 +1,7 @@
+Dataset,Scenario,Metric,Correlation
+TSPA,BestInPop,Nodes,-0,5522
+TSPA,BestInPop,Edges,-0,4802
+TSPA,GlobalBest,Nodes,-0,6094
+TSPA,GlobalBest,Edges,-0,4926
+TSPA,Average,Nodes,-0,5685
+TSPA,Average,Edges,-0,6795

@@ -7,7 +7,9 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.*;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class Solution {
     /**
@@ -169,5 +171,29 @@ public class Solution {
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+    public Set<Integer> getSelectedNodeIds() {
+        Set<Integer> selectedNodes = new HashSet<>();
+        // path.length - 1 to exclude the duplicate ending node
+        for (int i = 0; i < path.length - 1; i++) {
+            selectedNodes.add(path[i]);
+        }
+        return selectedNodes;
+    }
+
+    public Set<String> getNormalizedEdges() {
+        Set<String> edges = new HashSet<>();
+        for (int i = 0; i < path.length - 1; i++) {
+            int u = path[i];
+            int v = path[i + 1];
+            // Normalize: always put smaller ID first
+            if (u < v) {
+                edges.add(u + "-" + v);
+            } else {
+                edges.add(v + "-" + u);
+            }
+        }
+        return edges;
     }
 }

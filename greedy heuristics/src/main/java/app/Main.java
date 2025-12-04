@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 
 import main.java.solver.*;
+import main.java.analysis.ConvexityAnalysis;
 
 import main.java.models.Experiment;
 import main.java.models.Solution;
@@ -18,7 +19,49 @@ import main.java.utils.CSVParser;
 public class Main{
     public static void main(String[] args) {
 
+        // ===== CONVEXITY ANALYSIS =====
         String[] datasets = {"TSPA", "TSPB"};
+        float[] stoppingTimes = {15.9396f, 16.1847f}; // For LNS reference solver
+        
+        for (int i = 0; i < datasets.length; i++) {
+            String data = datasets[i];
+            float stoppingTime = stoppingTimes[i];
+            
+            CSVParser parser = new CSVParser("src/main/data/" + data + ".csv", ";");
+            int[][] distanceMatrix = parser.getDistanceMatrix();
+            int[][] objectiveMatrix = parser.getObjectiveMatrix();
+            List<Node> nodes = parser.getNodes();
+            int[] costs = nodes.stream().mapToInt(Node::getCost).toArray();
+            
+            // Greedy Local Search solver for generating population
+            GenericSolver greedySolver = new LocalSearchSolver(
+                    distanceMatrix,
+                    objectiveMatrix,
+                    costs,
+                    nodes,
+                    "Greedy",
+                    "Edge",
+                    "Random"
+            );
+            
+            // LNS solver as reference for global best proxy
+            GenericSolver referenceSolver = new LargeNeighborhoodSearchSolver(
+                    distanceMatrix,
+                    objectiveMatrix,
+                    costs,
+                    nodes,
+                    stoppingTime,
+                    0.3,
+                    true // Use LS after repair
+            );
+            
+            // Run convexity analysis
+            ConvexityAnalysis analysis = new ConvexityAnalysis(greedySolver, referenceSolver, data);
+            analysis.run();
+        }
+        
+        // ===== OLD EXPERIMENT CODE (COMMENTED OUT) =====
+        /*
         float[] stoppingTimes = {15.9396f, 16.1847f};
         boolean[] useLSAfterPerturb = {true, false};
         for (String data: datasets) {
@@ -52,7 +95,7 @@ public class Main{
                 experiment.printStats();
             }
         }
-
+        */
 
 //        String[] typeLS = {"Greedy", "Steepest"};
 //        //String[] typeLS = {"Steepest"};

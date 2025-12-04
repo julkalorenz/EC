@@ -1,0 +1,27 @@
+=== Convexity Analysis: TSPA ===
+Generating population (1000 local optima):
+Progress: [████████████████████████████████████████] 100% Done!
+Calculating similarities & generating plots:
+Progress: [████████████████████████████████████████] 100% Done!
+
+Results saved to: results/convexity/TSPA/
+Correlation Summary:
+  BestInPop  -> Nodes: -0,5522 | Edges: -0,4802
+  GlobalBest -> Nodes: -0,6094 | Edges: -0,4926
+  Average    -> Nodes: -0,5685 | Edges: -0,6795
+Best in population score: 70922
+Global best score: 71633
+
+=== Convexity Analysis: TSPB ===
+Generating population (1000 local optima):
+Progress: [████████████████████████████████████████] 100% Done!
+Calculating similarities & generating plots:
+Progress: [████████████████████████████████████████] 100% Done!
+
+Results saved to: results/convexity/TSPB/
+Correlation Summary:
+  BestInPop  -> Nodes: -0,5570 | Edges: -0,5607
+  GlobalBest -> Nodes: -0,6179 | Edges: -0,5962
+  Average    -> Nodes: -0,5383 | Edges: -0,7422
+Best in population score: 45471
+Global best score: 44205
