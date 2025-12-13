@@ -60,6 +60,12 @@ public class HybridEvolutionarySolver extends GenericSolver {
         );
     }
 
+    private void resetSolverState() {
+        population.clear();
+        scoreSet.clear();
+    }
+
+
     public Solution recombination1(Solution parent1, Solution parent2) {
         int[] path1 = parent1.getPath();
         int[] path2 = parent2.getPath();
@@ -172,36 +178,38 @@ public class HybridEvolutionarySolver extends GenericSolver {
     }
 
     public Solution recombination2(Solution parent1, Solution parent2) {
-        // remove all nodes from parent1 that are not in parent2
-        Set<Integer> parent1NodeIDs = new HashSet<>();
-        for (int nodeID : parent1.getPath()) {
-            parent1NodeIDs.add(nodeID);
+
+        Set<Integer> parent1Nodes = new HashSet<>();
+        for (int node : parent1.getPath()) {
+            parent1Nodes.add(node);
         }
 
-        int[] parent2Path = parent2.getPath();
-        int pathLength = parent2Path.length - 1;
+        List<Integer> partialPath = new ArrayList<>();
+        Set<Integer> used = new HashSet<>();
 
-        List<Integer> offspringPathList = new ArrayList<>();
-        for (int nodeID : parent2Path) {
-            if (parent1NodeIDs.contains(nodeID)) {
-                offspringPathList.add(nodeID);
+        int[] p2 = parent2.getPath();
+        for (int i = 0; i < p2.length - 1; i++) {
+            int node = p2[i];
+            if (parent1Nodes.contains(node) && used.add(node)) {
+                partialPath.add(node);
             }
         }
 
-        int[] offspringPath = new int[offspringPathList.size() + 1];
-        for (int i = 0; i < offspringPathList.size(); i++) {
-            offspringPath[i] = offspringPathList.get(i);
+        int[] offspringPath = new int[partialPath.size() + 1];
+        for (int i = 0; i < partialPath.size(); i++) {
+            offspringPath[i] = partialPath.get(i);
         }
-        offspringPath[offspringPathList.size()] = offspringPath[0];
+        offspringPath[partialPath.size()] = offspringPath[0];
 
-        // repair the solution using NNAny2RegretWeightedSolver
-        Solution offspring = repairSolver.completeSolution(offspringPath);
-
-        return offspring;
+        return repairSolver.completeSolution(offspringPath);
     }
+
 
     @Override
     public Solution getSolution(int startNodeID) {
+
+        // reset state
+        resetSolverState();
 
         GenericSolver initialSolver = new RandomSolver(
                 this.getDistanceMatrix(),
@@ -214,9 +222,9 @@ public class HybridEvolutionarySolver extends GenericSolver {
                 getObjectiveMatrix(),
                 getCosts(),
                 getNodes(),
-                "steepest",
-                "edge",
-                "random"
+                "Steepest",
+                "Edge",
+                "Random"
         );
         Set<Integer> allNodeIDs = new HashSet<>();
         for (Node node : getNodes()) {
@@ -227,6 +235,7 @@ public class HybridEvolutionarySolver extends GenericSolver {
         for (int i = 0; i < populationSize; i++) {
             Solution sol = initialSolver.getSolution(startNodeID);
             if (!scoreSet.containsKey(sol.getScore())) {
+                sol = localSearchSolver.steepestLocalSearch(sol, allNodeIDs);
                 population.add(sol);
                 scoreSet.put(sol.getScore(), sol);
             }
@@ -280,10 +289,10 @@ public class HybridEvolutionarySolver extends GenericSolver {
         bestSolution.setMethodName(this.getMethodName());
         bestSolution.setIterationCount(iters);
 
-        System.out.println("Final score map (score → solution hash):");
-        for (Map.Entry<Integer, Solution> entry : scoreSet.entrySet()) {
-            System.out.println(entry.getKey() + " → " + entry.getValue().hashCode());
-        }
+//        System.out.println("Final score map (score → solution hash):");
+//        for (Map.Entry<Integer, Solution> entry : scoreSet.entrySet()) {
+//            System.out.println(entry.getKey() + " → " + entry.getValue().hashCode());
+//        }
 
         return bestSolution;
     }
@@ -303,7 +312,7 @@ public class HybridEvolutionarySolver extends GenericSolver {
                 costs,
                 nodes,
                 stoppingA,
-                "operator1",
+                "operator2",
                 true
         );
         Solution solution = heaSolver.getSolution(0);
