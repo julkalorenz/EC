@@ -60,6 +60,117 @@ public class HybridEvolutionarySolver extends GenericSolver {
         );
     }
 
+    public Solution recombination1(Solution parent1, Solution parent2) {
+        int[] path1 = parent1.getPath();
+        int[] path2 = parent2.getPath();
+        int pathLength = path1.length - 1; // exclude duplicate start/end node
+        
+        // Step 1: Find common nodes (both parents visit these nodes)
+        Set<Integer> nodes1 = new HashSet<>();
+        Set<Integer> nodes2 = new HashSet<>();
+        for (int i = 0; i < pathLength; i++) {
+            nodes1.add(path1[i]);
+            nodes2.add(path2[i]);
+        }
+        Set<Integer> commonNodes = new HashSet<>(nodes1);
+        commonNodes.retainAll(nodes2);
+        
+        // Step 2: Find common edges (both parents use these edges)
+        Set<String> edges1 = new HashSet<>();
+        Set<String> edges2 = new HashSet<>();
+        for (int i = 0; i < pathLength; i++) {
+            edges1.add(path1[i] + "-" + path1[i + 1]);
+            edges2.add(path2[i] + "-" + path2[i + 1]);
+        }
+        Set<String> commonEdges = new HashSet<>(edges1);
+        commonEdges.retainAll(edges2);
+        
+        // Step 3: Build subpaths from common edges
+        // Create adjacency map from common edges
+        Map<Integer, Integer> nextNode = new HashMap<>();
+        for (String edge : commonEdges) {
+            String[] parts = edge.split("-");
+            int from = Integer.parseInt(parts[0]);
+            int to = Integer.parseInt(parts[1]);
+            nextNode.put(from, to);
+        }
+        
+        // Extract subpaths by following chains
+        Set<Integer> visited = new HashSet<>();
+        List<List<Integer>> subpaths = new ArrayList<>();
+        
+        for (int node : commonNodes) {
+            if (!visited.contains(node)) {
+                List<Integer> subpath = new ArrayList<>();
+                int current = node;
+                
+                // Follow the chain forward as far as possible
+                while (commonNodes.contains(current) && !visited.contains(current)) {
+                    visited.add(current);
+                    subpath.add(current);
+                    if (nextNode.containsKey(current)) {
+                        current = nextNode.get(current);
+                    } else {
+                        break;
+                    }
+                }
+                
+                subpaths.add(subpath);
+            }
+        }
+        
+        // Step 4: Add random nodes to reach target size
+        Set<Integer> usedNodes = new HashSet<>(commonNodes);
+        List<Integer> availableNodes = new ArrayList<>();
+        for (int i = 0; i < getNodes().size(); i++) {
+            if (!usedNodes.contains(i)) {
+                availableNodes.add(i);
+            }
+        }
+        
+        int nodesToAdd = pathLength - commonNodes.size();
+        Collections.shuffle(availableNodes, rand);
+        for (int i = 0; i < nodesToAdd; i++) {
+            List<Integer> singleNode = new ArrayList<>();
+            singleNode.add(availableNodes.get(i));
+            subpaths.add(singleNode);
+        }
+        
+        // Step 5: Shuffle subpaths
+        Collections.shuffle(subpaths, rand);
+        
+        // Step 6: Connect subpaths randomly (choosing random ends)
+        List<Integer> finalPath = new ArrayList<>();
+        
+        for (int i = 0; i < subpaths.size(); i++) {
+            List<Integer> subpath = subpaths.get(i);
+            
+            // Randomly decide whether to reverse this subpath
+            if (rand.nextBoolean()) {
+                Collections.reverse(subpath);
+            }
+            
+            finalPath.addAll(subpath);
+        }
+        
+        // Step 7: Create the path array (close the cycle)
+        int[] offspringPath = new int[finalPath.size() + 1];
+        for (int i = 0; i < finalPath.size(); i++) {
+            offspringPath[i] = finalPath.get(i);
+        }
+        offspringPath[finalPath.size()] = offspringPath[0]; // close the cycle
+        
+        // Step 8: Create and return the solution
+        return new Solution(
+            getNodes(),
+            getObjectiveMatrix(),
+            getDistanceMatrix(),
+            getCosts(),
+            offspringPath,
+            getMethodName()
+        );
+    }
+
     public Solution recombination2(Solution parent1, Solution parent2) {
         // remove all nodes from parent1 that are not in parent2
         Set<Integer> parent1NodeIDs = new HashSet<>();
@@ -141,7 +252,7 @@ public class HybridEvolutionarySolver extends GenericSolver {
             // step 4: recombine
             Solution offspring;
             if (recombinationOperator.equals("operator1")) {
-                offspring = null;
+                offspring = recombination1(parent1, parent2);
             } else {
                 offspring = recombination2(parent1, parent2);
             }
@@ -192,7 +303,7 @@ public class HybridEvolutionarySolver extends GenericSolver {
                 costs,
                 nodes,
                 stoppingA,
-                "operator2",
+                "operator1",
                 true
         );
         Solution solution = heaSolver.getSolution(0);
