@@ -1,0 +1,44 @@
+// base
+TSPA:
+Time (seconds): 16.2445 (16.0539, 16.3421)
+Score: 69486.75 (69171, 70027)
+Iterations: 2038.30 (1233, 4540)
+
+TSPB:
+Time (seconds): 16.4527 (16.3087, 17.1482)
+Score: 43962.50 (43566, 44888)
+Iterations: 2454.15 (933, 4160)
+
+// destory 2 + repair 1
+TSPA:
+Time (seconds): 16.1429 (16.0516, 16.3610)
+Score: 70360.50 (69563, 70972)
+Iterations: 3384.45 (854, 5451)
+
+TSPB:
+Time (seconds): 16.5638 (16.5069, 16.7181)
+Score: 44522.55 (43786, 45507)
+Iterations: 1321.35 (817, 1968)
+
+// destory 1 + repair 1, remove fraction 0.4
+TSPA:
+Time (seconds): 16.1470 (16.0482, 16.3498)
+Score: 69335.30 (69160, 69941)
+Iterations: 2762.00 (972, 3591)
+
+TSPB:
+Time (seconds): 16.5650 (16.5179, 16.6417)
+Score: 43959.40 (43581, 44869)
+Iterations: 972.25 (828, 1135)
+
+// destory 1 + repair 1, remove fraction 0.4, segment length 7
+TSPA:
+Time (seconds): 16.1350 (16.0419, 16.3673)
+Score: 69317.55 (69165, 69784)
+Iterations: 2898.20 (1036, 3953)
+
+TSPB:
+Time (seconds): 16.5361 (16.2952, 16.6465)
+Score: 43897.35 (43584, 44291)
+Iterations: 1456.85 (906, 3705)
+

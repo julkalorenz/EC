@@ -20,45 +20,42 @@ public class Main{
 
         String[] datasets = {"TSPA", "TSPB"};
         float[] stoppingTimes = {15.9396f, 16.1847f};
-        String[] recombinationOperators = {"operator1", "operator2"};
         boolean[] lsVariants = {true, false};
+        boolean useLS = true;
 
         for (String data : datasets) {
-
             float stoppingTime = data.equals("TSPA")
                     ? stoppingTimes[0]
                     : stoppingTimes[1];
-            for (boolean useLS : lsVariants) {
-                System.out.println(
-                        "Running LNS on Dataset: " + data +
-                                " | stopping time: " + stoppingTime +
-                                " | LS after destroy-repair: " + useLS
-                );
+            System.out.println(
+                    "Running Extended LNS on Dataset: " + data +
+                            " | stopping time: " + stoppingTime +
+                            " | LS after destroy-repair: " + useLS
+            );
 
-                CSVParser parser = new CSVParser("src/main/data/" + data + ".csv", ";");
-                int[][] distanceMatrix = parser.getDistanceMatrix();
-                int[][] objectiveMatrix = parser.getObjectiveMatrix();
-                List<Node> nodes = parser.getNodes();
-                int[] costs = nodes.stream().mapToInt(Node::getCost).toArray();
+            CSVParser parser = new CSVParser("src/main/data/" + data + ".csv", ";");
+            int[][] distanceMatrix = parser.getDistanceMatrix();
+            int[][] objectiveMatrix = parser.getObjectiveMatrix();
+            List<Node> nodes = parser.getNodes();
+            int[] costs = nodes.stream().mapToInt(Node::getCost).toArray();
 
-                GenericSolver solver = new LargeNeighborhoodSearchSolver(
-                        distanceMatrix,
-                        objectiveMatrix,
-                        costs,
-                        nodes,
-                        stoppingTime,
-                        0.3,
-                        useLS
-                );
+            GenericSolver solver = new ExtendedLNSSolver(
+                    distanceMatrix,
+                    objectiveMatrix,
+                    costs,
+                    nodes,
+                    stoppingTime,
+                    0.4,
+                    useLS
+            );
 
-                solver.setMethodName(
-                        "LNS" + "_" + (useLS ? "WithLS" : "NoLS")
-                );
+            solver.setMethodName(
+                    "Extended_LNS" + "_" + (useLS ? "WithLS" : "NoLS")
+            );
 
-                Experiment experiment = new Experiment(solver, data, 20);
-                experiment.runExperiment();
-                experiment.printStats();
-            }
+            Experiment experiment = new Experiment(solver, data, 20);
+            experiment.runExperiment();
+            experiment.printStats();
 
         }
 
