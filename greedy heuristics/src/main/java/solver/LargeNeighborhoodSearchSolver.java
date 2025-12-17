@@ -185,9 +185,9 @@ public class LargeNeighborhoodSearchSolver extends GenericSolver {
                 getObjectiveMatrix(),
                 getCosts(),
                 getNodes(),
-                "steepest",
-                "edge",
-                "random"
+                "Steepest",
+                "Edge",
+                "Random"
         );
         Set<Integer> allNodeIDs = new HashSet<>();
         for (Node node : getNodes()) {
