@@ -177,7 +177,7 @@ public class LocalSearchSolver extends GenericSolver {
         int[] path = currentSolution.getPath();
         int pos1 = -1;
         int pos2 = -1;
-        for (int i = 0; i < path.length; i++) {
+        for (int i = 0; i < path.length - 1; i++) {
             if (path[i] == startNodeID1) {
                 pos1 = i;
                 if (pos2 != -1) {

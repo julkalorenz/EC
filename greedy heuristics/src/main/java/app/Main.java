@@ -20,23 +20,27 @@ public class Main{
 
         String[] datasets = {"TSPA", "TSPB"};
         float[] stoppingTimes = {15.9396f, 16.1847f};
-        boolean[] useLSAfterPerturb = {true, false};
-        for (String data: datasets) {
-            for (boolean useLS: useLSAfterPerturb){
-                float stoppingTime;
-                if (data.equals("TSPA")) {
-                    stoppingTime = stoppingTimes[0];
-                } else {
-                    stoppingTime = stoppingTimes[1];
-                }
-                System.out.println("Running Large Neighborhood Search on Dataset: " + data +
-                        " with stopping time: " + stoppingTime +
-                        " and useLSAfterPerturb: " + useLS);
+        String[] recombinationOperators = {"operator1", "operator2"};
+        boolean[] lsVariants = {true, false};
+
+        for (String data : datasets) {
+
+            float stoppingTime = data.equals("TSPA")
+                    ? stoppingTimes[0]
+                    : stoppingTimes[1];
+            for (boolean useLS : lsVariants) {
+                System.out.println(
+                        "Running LNS on Dataset: " + data +
+                                " | stopping time: " + stoppingTime +
+                                " | LS after destroy-repair: " + useLS
+                );
+
                 CSVParser parser = new CSVParser("src/main/data/" + data + ".csv", ";");
                 int[][] distanceMatrix = parser.getDistanceMatrix();
                 int[][] objectiveMatrix = parser.getObjectiveMatrix();
                 List<Node> nodes = parser.getNodes();
                 int[] costs = nodes.stream().mapToInt(Node::getCost).toArray();
+
                 GenericSolver solver = new LargeNeighborhoodSearchSolver(
                         distanceMatrix,
                         objectiveMatrix,
@@ -46,12 +50,65 @@ public class Main{
                         0.3,
                         useLS
                 );
-                solver.setMethodName("LNS_" + (useLS ? "WithLS" : "NoLS"));
+
+                solver.setMethodName(
+                        "LNS" + "_" + (useLS ? "WithLS" : "NoLS")
+                );
+
                 Experiment experiment = new Experiment(solver, data, 20);
                 experiment.runExperiment();
                 experiment.printStats();
             }
+
         }
+
+
+//        for (String data : datasets) {
+//
+//            float stoppingTime = data.equals("TSPA")
+//                    ? stoppingTimes[0]
+//                    : stoppingTimes[1];
+//            for (String op : recombinationOperators) {
+//                boolean[] lsVariants;
+//                if (op.equals("operator1")) {
+//                    lsVariants = new boolean[]{true};            // only with LS
+//                } else {
+//                    lsVariants = new boolean[]{true, false};    // with & without LS
+//                }
+//                for (boolean useLS : lsVariants) {
+//                    System.out.println(
+//                            "Running HEA on Dataset: " + data +
+//                                    " | stopping time: " + stoppingTime +
+//                                    " | recombination: " + op +
+//                                    " | LS after recombination: " + useLS
+//                    );
+//
+//                    CSVParser parser = new CSVParser("src/main/data/" + data + ".csv", ";");
+//                    int[][] distanceMatrix = parser.getDistanceMatrix();
+//                    int[][] objectiveMatrix = parser.getObjectiveMatrix();
+//                    List<Node> nodes = parser.getNodes();
+//                    int[] costs = nodes.stream().mapToInt(Node::getCost).toArray();
+//
+//                    GenericSolver solver = new HybridEvolutionarySolver(
+//                            distanceMatrix,
+//                            objectiveMatrix,
+//                            costs,
+//                            nodes,
+//                            stoppingTime,
+//                            op,
+//                            useLS
+//                    );
+//
+//                    solver.setMethodName(
+//                            "HEA_" + op + "_" + (useLS ? "WithLS" : "NoLS")
+//                    );
+//
+//                    Experiment experiment = new Experiment(solver, data, 20);
+//                    experiment.runExperiment();
+//                    experiment.printStats();
+//                }
+//            }
+//        }
 
 
 //        String[] typeLS = {"Greedy", "Steepest"};
