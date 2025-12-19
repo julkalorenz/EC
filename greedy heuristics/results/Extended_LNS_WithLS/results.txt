@@ -31,7 +31,7 @@ Time (seconds): 16.5650 (16.5179, 16.6417)
 Score: 43959.40 (43581, 44869)
 Iterations: 972.25 (828, 1135)
 
-// destory 1 + repair 1, remove fraction 0.4, segment length 7
+// destory 1 + repair 1, remove fraction 0.4, segment length 7, random initial solution
 TSPA:
 Time (seconds): 16.1350 (16.0419, 16.3673)
 Score: 69317.55 (69165, 69784)
@@ -41,4 +41,26 @@ TSPB:
 Time (seconds): 16.5361 (16.2952, 16.6465)
 Score: 43897.35 (43584, 44291)
 Iterations: 1456.85 (906, 3705)
+
+// destroy 1 + repair 1, remove fraction 0.4, segment length 5, greedy initial solution
+TSPA:
+Time (seconds): 15.9671 (15.9473, 16.0856)
+Score: 69292.20 (69165, 69424)
+Iterations: 2492.20 (882, 3647)
+
+TSPB:
+Time (seconds): 16.2497 (16.1976, 16.5054)
+Score: 43954.60 (43637, 44087)
+Iterations: 1622.30 (779, 3119)
+
+// adaptive lns
+TSPA:
+Time (seconds): 15.9625 (15.9476, 16.0382)
+Score: 69108.85 (69107, 69142)
+Iterations: 3159.90 (2902, 3814)
+
+TSPB:
+Time (seconds): 16.2155 (16.1974, 16.2431)
+Score: 43657.40 (43581, 43804)
+Iterations: 3227.65 (1342, 3745)
 

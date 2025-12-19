@@ -78,4 +78,46 @@ public class GreedyCycleSolver extends GenericSolver{
         return new Solution(getNodes(), getObjectiveMatrix(), getDistanceMatrix(), getCosts(), finalPath, getMethodName());
     }
 
+    public Solution completeSolution(int[] incompletePath) {
+
+        int targetNodesCount = (int) Math.ceil((getDistanceMatrix().length) / 2.0);
+        Set<Integer> unvisitedIds = new HashSet<>();
+        for (int i = 0; i < getDistanceMatrix().length; i++) {
+            unvisitedIds.add(i);
+        }
+        List<Integer> path = new ArrayList<>();
+        for (int i = 0; i < incompletePath.length - 1; i++) {
+            unvisitedIds.remove(incompletePath[i]);
+            path.add(incompletePath[i]);
+        }
+        path.add(incompletePath[0]);
+        int nodeCount = incompletePath.length - 1;
+
+        while (nodeCount < targetNodesCount) {
+            int bestNode = -1;
+            int bestPosition = -1;
+            int bestIncrement = Integer.MAX_VALUE;
+
+            for (int candidate: unvisitedIds) {
+                for (int i = 0; i < path.size() - 1; i++) {
+                    int curr = path.get(i);
+                    int next = path.get(i + 1);
+                    int increment = getObjectiveMatrix()[curr][candidate]
+                            + getObjectiveMatrix()[candidate][next]
+                            - getObjectiveMatrix()[curr][next];
+
+                    if (increment < bestIncrement) {
+                        bestIncrement = increment;
+                        bestNode = candidate;
+                        bestPosition = i + 1; // insert after current node
+                    }
+                }
+            }
+            path.add(bestPosition, bestNode);
+            unvisitedIds.remove(bestNode);
+            nodeCount++;
+        }
+        int[] finalPath = path.stream().mapToInt(Integer::intValue).toArray();
+        return new Solution(getNodes(), getObjectiveMatrix(), getDistanceMatrix(), getCosts(), finalPath, getMethodName());
+    }
 }
